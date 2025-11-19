@@ -3,8 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Форма регистрации</title>
-    <!-- Подключаем CSS -->
+    <title>Форма регистрации с сервером</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -30,14 +29,18 @@
             <span class="error-message" id="passwordError"></span>
         </div>
 
-        <button type="submit">Зарегистрироваться</button>
+        <button type="submit" id="submitBtn">Зарегистрироваться</button>
 
-        <!-- Контейнер для успешного сообщения -->
         <div id="successMessage" class="success-message"></div>
+        <div id="errorMessage" class="error-message"></div>
     </form>
+
+    <!-- Ссылка для проверки зарегистрированных пользователей -->
+    <div class="admin-link">
+        <a href="/users" target="_blank">Посмотреть всех пользователей (для проверки)</a>
+    </div>
 </div>
 
-<!-- Подключаем JavaScript -->
 <script src="script.js"></script>
 </body>
 </html>
