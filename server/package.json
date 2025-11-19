@@ -1,7 +1,7 @@
 {
   "name": "registration-server",
   "version": "1.0.0",
-  "description": "Сервер для регистрации пользователей",
+  "description": "Сервер для регистрации пользователей с кликабельными ссылками",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

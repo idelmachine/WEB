@@ -3,41 +3,45 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Форма регистрации с сервером</title>
+    <title>Форма регистрации</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div class="container">
-    <form class="registration-form" id="registrationForm">
-        <h2>Создать аккаунт</h2>
+    <div class="header">
+        <h1>🌟 Регистрация</h1>
+        <p>Создайте свой аккаунт</p>
+    </div>
 
+    <form class="registration-form" id="registrationForm">
         <div class="input-group">
-            <label for="name">Имя</label>
-            <input type="text" id="name" name="name" required>
+            <label for="name">👤 Имя</label>
+            <input type="text" id="name" name="name" placeholder="Введите ваше имя" required>
             <span class="error-message" id="nameError"></span>
         </div>
 
         <div class="input-group">
-            <label for="email">Электронная почта</label>
-            <input type="email" id="email" name="email" required>
+            <label for="email">📧 Электронная почта</label>
+            <input type="email" id="email" name="email" placeholder="example@mail.com" required>
             <span class="error-message" id="emailError"></span>
         </div>
 
         <div class="input-group">
-            <label for="password">Пароль</label>
-            <input type="password" id="password" name="password" required>
+            <label for="password">🔒 Пароль</label>
+            <input type="password" id="password" name="password" placeholder="Не менее 6 символов" required>
             <span class="error-message" id="passwordError"></span>
         </div>
 
-        <button type="submit" id="submitBtn">Зарегистрироваться</button>
+        <button type="submit" id="submitBtn" class="submit-btn">
+            <span class="btn-text">Зарегистрироваться</span>
+            <span class="btn-loading">⏳ Регистрация...</span>
+        </button>
 
         <div id="successMessage" class="success-message"></div>
-        <div id="errorMessage" class="error-message"></div>
     </form>
 
-    <!-- Ссылка для проверки зарегистрированных пользователей -->
-    <div class="admin-link">
-        <a href="/users" target="_blank">Посмотреть всех пользователей (для проверки)</a>
+    <div class="footer">
+        <p>Уже зарегистрированы? <a href="#" onclick="showUsers()">Посмотреть пользователей</a></p>
     </div>
 </div>
 

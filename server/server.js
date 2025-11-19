@@ -3,7 +3,6 @@ const cors = require('cors');
 const bodyParser = require('body-parser');
 const fs = require('fs');
 const path = require('path');
-const { exec } = require('child_process');
 
 const app = express();
 const PORT = 3000;
@@ -13,22 +12,27 @@ app.use(cors());
 app.use(bodyParser.json());
 app.use(express.static(path.join(__dirname, '../client')));
 
+// Путь к файлу с пользователями
 const USERS_FILE = path.join(__dirname, '../data/users.txt');
 
-// Автозапуск браузера (только в Windows)
-if (process.platform === 'win32') {
-    exec(`start http://localhost:${PORT}`);
-} else if (process.platform === 'darwin') {
-    exec(`open http://localhost:${PORT}`);
-} else {
-    exec(`xdg-open http://localhost:${PORT}`);
+// Функция для создания кликабельной ссылки в консоли
+function createClickableLink() {
+    const url = `http://localhost:${PORT}`;
+    // Для терминалов, которые поддерживают ссылки
+    console.log(`🚀 Сервер запущен на: \x1b[34m\x1b[4m${url}\x1b[0m`);
+    console.log('📎 \x1b[32mКликните по ссылке выше чтобы открыть сайт\x1b[0m');
+    console.log('═'.repeat(50));
 }
 
-// ... остальной код сервера остается таким же ...
-
+// Функция для чтения пользователей из файла
 function readUsersFromFile() {
     try {
         if (!fs.existsSync(USERS_FILE)) {
+            // Создаем папку data если её нет
+            const dataDir = path.dirname(USERS_FILE);
+            if (!fs.existsSync(dataDir)) {
+                fs.mkdirSync(dataDir, { recursive: true });
+            }
             return [];
         }
         const data = fs.readFileSync(USERS_FILE, 'utf8');
@@ -39,6 +43,7 @@ function readUsersFromFile() {
     }
 }
 
+// Функция для записи пользователя в файл
 function writeUserToFile(userData) {
     try {
         const userString = JSON.stringify(userData);
@@ -50,13 +55,16 @@ function writeUserToFile(userData) {
     }
 }
 
+// Маршрут для главной страницы
 app.get('/', (req, res) => {
     res.sendFile(path.join(__dirname, '../client/index.html'));
 });
 
+// Маршрут для регистрации
 app.post('/register', (req, res) => {
     const { name, email, password } = req.body;
 
+    // Простая валидация
     if (!name || !email || !password) {
         return res.status(400).json({
             success: false,
@@ -78,6 +86,7 @@ app.post('/register', (req, res) => {
         });
     }
 
+    // Проверяем email на простую валидность
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
         return res.status(400).json({
@@ -86,6 +95,7 @@ app.post('/register', (req, res) => {
         });
     }
 
+    // Проверяем, не зарегистрирован ли уже такой email
     const existingUsers = readUsersFromFile();
     for (let userLine of existingUsers) {
         try {
@@ -101,6 +111,7 @@ app.post('/register', (req, res) => {
         }
     }
 
+    // Создаем объект пользователя
     const userData = {
         name: name.trim(),
         email: email.trim(),
@@ -108,6 +119,7 @@ app.post('/register', (req, res) => {
         registrationDate: new Date().toISOString()
     };
 
+    // Записываем пользователя в файл
     if (writeUserToFile(userData)) {
         res.json({
             success: true,
@@ -121,11 +133,15 @@ app.post('/register', (req, res) => {
     }
 });
 
+// Маршрут для получения списка пользователей (для проверки)
 app.get('/users', (req, res) => {
     const users = readUsersFromFile();
     const usersData = users.map(userLine => {
         try {
-            return JSON.parse(userLine);
+            const user = JSON.parse(userLine);
+            // Не возвращаем пароль для безопасности
+            const { password, ...userWithoutPassword } = user;
+            return userWithoutPassword;
         } catch (e) {
             return null;
         }
@@ -134,8 +150,13 @@ app.get('/users', (req, res) => {
     res.json(usersData);
 });
 
+// Запуск сервера
 app.listen(PORT, () => {
-    console.log(`🚀 Сервер запущен на http://localhost:${PORT}`);
-    console.log(`📁 Файл с пользователями: ${USERS_FILE}`);
-    console.log(`🌐 Браузер должен открыться автоматически...`);
+    console.log('═'.repeat(50));
+    console.log('🌟 \x1b[1mСервер регистрации пользователей\x1b[0m');
+    console.log('═'.repeat(50));
+    createClickableLink();
+    console.log('📊 \x1b[33mДля просмотра всех пользователей:\x1b[0m http://localhost:3000/users');
+    console.log('🛑 \x1b[31mДля остановки сервера нажмите Ctrl+C\x1b[0m');
+    console.log('═'.repeat(50));
 });
